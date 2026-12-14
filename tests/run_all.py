@@ -127,9 +127,12 @@ def main() -> int:
     for f in files:
         t0 = time.time()
         tmp = Path(tempfile.mkdtemp(prefix=f'rz-run-{f.stem}-'))
+        env = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1', 'TMPDIR': str(tmp), 'RZ_TEST_NO_REAL_DRIVE': '1'}
+        # Các bộ test hồi quy lõi DE cũ kiểm giá trị mặc định DE (config.defaults.yaml); chỉ test_profile_en_e001 chạy với profile EN
+        if f.name != 'test_profile_en_e001.py' and (REPO / 'studio-profile.yaml').exists() and not os.environ.get('RZ_PROFILE'):
+            env['RZ_PROFILE'] = '/dev/null'
         try:
-            p = subprocess.run([sys.executable, str(f)], cwd=REPO, capture_output=True, text=True, timeout=a.timeout,
-                               env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1', 'TMPDIR': str(tmp)})
+            p = subprocess.run([sys.executable, str(f)], cwd=REPO, capture_output=True, text=True, timeout=a.timeout, env=env)
             rc, out = p.returncode, (p.stdout or '') + (p.stderr or '')
         except subprocess.TimeoutExpired as e:
             rc, out = 124, f'quá {a.timeout} s\n{e.stdout or ""}'

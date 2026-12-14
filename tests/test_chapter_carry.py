@@ -22,7 +22,14 @@ def case(name, ok, detail=''):
 
 
 def main():
-    ep = Path(os.environ.get('RZ_E002') or rz.episode_dir('E002'))
+    if os.environ.get('RZ_E002'):
+        ep = Path(os.environ['RZ_E002'])
+    else:
+        hits = sorted(rz.EPISODES.glob('E002_*')) + sorted(rz.EPISODES.glob('E002'))
+        if not hits:
+            print('[BỎ QUA] không có tập E002 trong episodes/ của repo này; đặt RZ_E002=<bản E002 còn build> để chạy')
+            raise SystemExit(0)
+        ep = hits[0]
     if not (ep / 'build' / 'episode.json').exists():  # E002 đã giao kho, media + build đã dọn (12 giờ): không còn gì để thử
         print(f'[BỎ QUA] {ep.name}: không còn build/episode.json (đã dọn sau giao kho); đặt RZ_E002=<bản E002 còn build> để chạy')
         raise SystemExit(0)

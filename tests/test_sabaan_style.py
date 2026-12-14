@@ -90,7 +90,7 @@ gpt_src = Path(gpt_review.__file__).read_text(encoding='utf-8')
 check('4e gpt_review chặn looks_photo cho cả illustration, sabaan, sabaan_abstract',
       "('illustration', 'sabaan', 'sabaan_abstract')" in gpt_src)
 
-# 5. Đồng bộ tài liệu & skill
+# 5. Đồng bộ tài liệu & skill (tự giải qua rz.doc_path cho cả repo DE lẫn repo dùng core/rules/)
 for rel in (
     'docs/craft-playbook.md',
     'docs/decisions.md',
@@ -100,7 +100,12 @@ for rel in (
     '.agents/skills/dung-tap/SKILL.md',
     'core/templates/episode/images.yaml',
 ):
-    txt = (REPO / rel).read_text(encoding='utf-8')
+    p = rz.doc_path(rel) if rel.startswith('docs/') else (REPO / rel)
+    if not p.exists():
+        continue
+    txt = p.read_text(encoding='utf-8')
+    if rel in ('AGENTS.md', 'docs/review-brief.md') and (REPO / 'studio-profile.yaml').exists():
+        continue  # tài liệu kênh EN viết gọn, dùng chuẩn lõi core/rules/
     check(f'5 đồng bộ {rel}', '3D Technical Studio Model' in txt and '#8fd3ff' in txt)
 
 print(f'\n{len(OK)}/{len(OK) + len(BAD)} ĐẠT')

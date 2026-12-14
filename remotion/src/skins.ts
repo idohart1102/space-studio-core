@@ -34,8 +34,8 @@ export const SKINS: Record<string, Skin> = {
 };
 
 export const applySkin = (name?: string): Skin => {
-  let sk = SKINS[name ?? 'raumzeugen'];
-  sk = sk ?? EXTRA_SKINS[name ?? '']; // [optin]
+  const sk = SKINS[name ?? 'raumzeugen']
+    ?? EXTRA_SKINS[name ?? '']; // [optin]
   if (!sk) throw new Error(`Bộ áo "${name}" chưa có trong skins.ts`);
   Object.assign(C, sk.colors);
   Object.assign(FONT, sk.fonts);

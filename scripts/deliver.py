@@ -26,6 +26,7 @@ import argparse
 import csv
 import datetime as dt
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -85,7 +86,13 @@ def title_of(ep):
     return re.sub(r'[\\/*?"<>|]', '', t).strip()
 
 
+def _guard_rclone(dest: str) -> None:
+    if os.environ.get('RZ_TEST_NO_REAL_DRIVE') == '1' and not str(dest).startswith(':local:'):
+        sys.exit(f'CHẶN AN TOÀN TEST: cấm gọi rclone tới Drive thật ({dest}) khi RZ_TEST_NO_REAL_DRIVE=1')
+
+
 def lsjson(dest):
+    _guard_rclone(dest)
     r = subprocess.run(['rclone', 'lsjson', dest], capture_output=True, text=True)
     if r.returncode != 0:
         return None
@@ -94,6 +101,7 @@ def lsjson(dest):
 
 def drive_md5(dest) -> dict:
     """{tên file: md5} trên Drive (rclone lsjson --hash). Rỗng khi lỗi hoặc remote không trả md5."""
+    _guard_rclone(dest)
     r = subprocess.run(['rclone', 'lsjson', '--hash', '--hash-type', 'MD5', dest], capture_output=True, text=True)
     try:
         return {x['Name']: (x.get('Hashes') or {}).get('md5', '').lower() for x in json.loads(r.stdout)}
@@ -274,7 +282,9 @@ def deliver(a):
         sys.exit('chưa đủ kho: thiếu số đo tập (status.yaml metrics). Chạy status.py metrics <mã> --save rồi giao lại')
     sig_pending = (rz.load_json(ep / 'qa' / 'signoff.json') or {}).get('vidiq_pending')
     code, title = rz.code_of(ep), title_of(ep)
-    drv = rz.CFG['drive']
+    drv = D  # tôn trọng deliver.D khi test ghi đè sang :local
+    if os.environ.get('RZ_TEST_NO_REAL_DRIVE') == '1' and drv.get('remote') != ':local':
+        sys.exit(f"CHẶN AN TOÀN TEST: cấm chạm Drive thật ({drv.get('remote')}) khi RZ_TEST_NO_REAL_DRIVE=1")
     p58 = rz.CFG.get('pack_v58') or {}
     ch_suf = (rz.CFG.get('meta') or {}).get('chapter_file_suffix', 'kapitel.txt')
     dest = f"{drv['remote']}:{drv['kho']}/{code} - {title}"

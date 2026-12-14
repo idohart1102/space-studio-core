@@ -101,7 +101,9 @@ def link_runtime(target: Path, dry_run: bool = False) -> list[str]:
     plock = target / 'core' / 'remotion' / 'package-lock.json'
     if plock.exists():
         h = hashlib.sha256(plock.read_bytes()).hexdigest()[:12]
-        nm_src = rt / f'nm_{h}'
+        nm_src = rt / f'nm_{h}' / 'node_modules'
+        if not nm_src.exists() and (rt / f'nm_{h}').exists():
+            nm_src = rt / f'nm_{h}'
         nm_dst = target / 'core' / 'remotion' / 'node_modules'
         if nm_src.exists():
             actions.append(f'core/remotion/node_modules -> {nm_src}')

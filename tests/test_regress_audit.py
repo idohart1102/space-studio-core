@@ -554,7 +554,8 @@ check('DOC1 doctor.script_refs bắt tên script không có file (render.py từ
       len(sr) == 1 and 'build_episode.py' in sr[0], str(sr))
 check('DOC2 doctor --strict chặn cả nhắc script không có file và tên dùng mà không định nghĩa',
       re.search(r'if a\.strict and \([^)]*\bsr\b[^)]*\bun\b[^)]*\)', src('doctor')) is not None)
-check('HOOK gpt_review hook: từ E006 đúng 8-12 ứng viên (luật mục 2.9; trước máy cho 3-14)', '(8, 12) if 6 <= rz.ep_num(ep) < 900' in src('gpt_review'))
+check('HOOK gpt_review hook: từ v4.from (DE: E006) đúng 8-12 ứng viên (luật mục 2.9; trước máy cho 3-14)',
+      '(8, 12) if v4_from <= rz.ep_num(ep) < 900' in src('gpt_review') or '(8, 12) if 6 <= rz.ep_num(ep) < 900' in src('gpt_review'))
 
 # ---------- canh giữ mã chặn (dòng sổ lỗi cơ học trước chưa có test; kiểm mã chặn còn nằm đúng chỗ) ----------
 pa, mxs, cs = src('prep_assets'), src('mix_audio'), src('contact_sheet')

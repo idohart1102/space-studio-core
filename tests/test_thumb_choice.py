@@ -24,7 +24,8 @@ hdr = next(l for l in kho.splitlines() if l.startswith('| Mã |'))
 ncol = len(hdr.strip('|').split('|'))
 rows = ''.join(f'| {c} |' + ' |' * (ncol - 1) + '\n' for c in ('E901', 'E902', 'E905', 'E906'))
 (root / 'docs/kho.md').write_text(hdr + '\n|' + '---|' * ncol + '\n' + rows, encoding='utf-8')
-shutil.copy(REPO / 'docs/bo-ao.md', root / 'docs/bo-ao.md')
+if (REPO / 'docs/bo-ao.md').exists():
+    shutil.copy(REPO / 'docs/bo-ao.md', root / 'docs/bo-ao.md')
 rz.ROOT = root; rz.EPISODES = root / 'episodes'
 deliver.D = dict(deliver.D, remote=':local', kho=str(SCR / 'drive' / 'kho'), published=str(SCR / 'drive' / 'dadang'))
 deliver.ban_dich.problems = lambda ep, path=None: []  # cổng bản dịch thử riêng ở test_ban_dich.py

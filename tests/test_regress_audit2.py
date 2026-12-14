@@ -407,8 +407,10 @@ def run(scr):
     e3, _ = PD.check('### #1 X\n- Góc kể: ...\n')
     case('phiếu đề: đề ước < 75% thiếu sàn đề nghị bị chặn; có đủ 3 mức thì qua; mức < 50% hoặc thiếu mức bị chặn; thiếu dòng ước bị chặn',
          bool(len(e0) == 1 and '#2' in e0[0] and not e1 and n1 and len(e2) == 2 and e3), f'{e0} | {e1} | {e2} | {e3}')
-    real = (Path(__file__).resolve().parents[2] / 'research' / 'phieu-de-2026-12-06.md').read_text(encoding='utf-8')
-    case('phiếu đề thật 2026-12-06 (E003-E005) qua máy kiểm', not PD.check(real)[0], str(PD.check(real)[0]))
+    real_p = Path(__file__).resolve().parents[2] / 'research' / 'phieu-de-2026-12-06.md'
+    if real_p.exists():
+        real = real_p.read_text(encoding='utf-8')
+        case('phiếu đề thật 2026-12-06 (E003-E005) qua máy kiểm', not PD.check(real)[0], str(PD.check(real)[0]))
     php = scr / 'phieu.md'
     php.write_text(PH.format(san='- **Sàn đề nghị**: cả tập 55%, 6 phút đầu 55%, mỗi đoạn 6 phút sau 50%'), encoding='utf-8')
     ov = PD.floor_override(php, '2', 'Sếp, 2026-12-08, phieu.md')

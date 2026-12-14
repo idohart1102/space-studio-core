@@ -83,6 +83,9 @@ def main():
         if pin:
             r = subprocess.run(['git', '-C', str(HERE), 'show', pin], capture_output=True, text=True)
             txt = r.stdout if r.returncode == 0 else None
+            if txt is None:
+                print(f'[BỎ QUA] {code}: repo không có commit lịch sử ghim {pin}')
+                continue
         if txt is None:
             f = next(root.glob(f'{code}_*/edl.json'), None)
             txt = f.read_text(encoding='utf-8') if f else None
