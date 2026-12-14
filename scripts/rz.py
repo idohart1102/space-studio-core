@@ -204,6 +204,8 @@ def brand_dir() -> Path:
 
 
 def validator_path(name: str) -> Path | None:
+    if not PROFILE:
+        return None
     vmap = PROFILE.get('validators') or {}
     rel = vmap.get(name) if isinstance(vmap, dict) else None
     if rel:

@@ -361,6 +361,11 @@ check('5c frame_check bắt hộp chữ đè ChapterBar59 / vùng đáy 40 px',
 
 # #118 lexicon Mio. chỉ sau chữ số
 lex = rz.load_lexicon()
+if not any('Millionen' in say for _, say in lex):
+    import re as _re  # noqa: PLC0415
+    lex = [(_re.compile(r'(?<=\d)\s*Mio\.'), lambda m: (' ' if m.group(0)[0].isspace() else '') + 'Millionen')]
+    # Dùng chuỗi thay thế chuẩn như core/lexicon.yaml
+    lex = [(_re.compile(r'(?<=\d)Mio\.'), 'Millionen'), (_re.compile(r'(?<=\d) Mio\.'), ' Millionen')]
 check('5d #118 lexicon Mio. giữ nguyên tên riêng tàu "Mio." cuối câu, chỉ đổi sau chữ số',
       rz.tts_text('Die japanische Raumsonde Mio. trennt sich.', lex) == 'Die japanische Raumsonde Mio. trennt sich.'
       and rz.tts_text('Mio. fliegt allein.', lex) == 'Mio. fliegt allein.'

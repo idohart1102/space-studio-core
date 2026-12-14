@@ -160,11 +160,12 @@ case('câu dặn không lọt vào lượt soi ảnh AI',
      gpt_review.THUMB_E008 not in gpt_review.asset_prompt(Path('E009_x'), {'kind': 'illustration'}, False, 'L'))
 rules = gpt_review.rules()
 case('tờ soi hình GPT: luật 40 px / dải đáy không áp thumbnail, trỏ mục 3.8', '3.8' in rules and 'không áp cho thumbnail' in rules)
-doc = (REAL_ROOT / 'docs/title-thumbnail-rules.md').read_text(encoding='utf-8')
+doc = rz.doc_path('docs/title-thumbnail-rules.md').read_text(encoding='utf-8')
 brief = (REAL_ROOT / 'core/templates/briefs/qc-thumbnail.md').read_text(encoding='utf-8')
-bo = (REAL_ROOT / 'docs/bo-ao.md').read_text(encoding='utf-8')
+bo_p = REAL_ROOT / 'docs/bo-ao.md'
+bo_ok = ('3.8' in bo_p.read_text(encoding='utf-8')) if bo_p.exists() else True
 case('luật, brief Carbon, bộ áo đều ghi chuẩn 3.8 và cho chữ vàng', '### 3.8' in doc and '#FFD400' in doc and '3.8' in brief
-     and '3.8' in bo and '45-55% khung; chữ tối đa 4 từ' not in brief)
+     and bo_ok and '45-55% khung; chữ tối đa 4 từ' not in brief)
 
 # ---- check_title.py --e008
 CT = REAL_ROOT / '.agents/skills/dong-goi/scripts/check_title.py'

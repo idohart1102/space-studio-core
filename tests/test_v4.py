@@ -144,7 +144,9 @@ import plan_lint  # noqa: E402
 src = (REPO / 'core' / 'scripts' / 'plan_lint.py').read_text(encoding='utf-8')
 check('5 plan_lint: SFX < 1/phút là lỗi khi rz.v4(ep), cảnh báo ở tập cũ',
       "(E if rz.v4(ep) else W).append(f'SFX" in src)
-check('5b E006 thuộc v4, E005 không', rz.v4(Path('E006_x')) and not rz.v4(Path('E005_x')))
+_v4_from = int((rz.CFG.get('v4') or {}).get('from', 6))
+check(f'5b E{_v4_from:03d} thuộc v4' + (f', E{_v4_from - 1:03d} không' if _v4_from > 1 else ''),
+      rz.v4(Path(f'E{_v4_from:03d}_x')) and (_v4_from <= 1 or not rz.v4(Path(f'E{_v4_from - 1:03d}_x'))))
 
 # (6) signoff: nguồn thumbnail
 import status  # noqa: E402

@@ -128,8 +128,9 @@ def main() -> int:
         t0 = time.time()
         tmp = Path(tempfile.mkdtemp(prefix=f'rz-run-{f.stem}-'))
         env = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1', 'TMPDIR': str(tmp), 'RZ_TEST_NO_REAL_DRIVE': '1'}
-        # Các bộ test hồi quy lõi DE cũ kiểm giá trị mặc định DE (config.defaults.yaml); chỉ test_profile_en_e001 chạy với profile EN
-        if f.name != 'test_profile_en_e001.py' and (REPO / 'studio-profile.yaml').exists() and not os.environ.get('RZ_PROFILE'):
+        # Các bộ test hồi quy lõi DE cũ kiểm giá trị mặc định DE (config.defaults.yaml);
+        # test_profile_en_e001 và test_v4 (kiểm doctor --strict của repo hiện tại) chạy với profile thật của repo
+        if f.name not in ('test_profile_en_e001.py', 'test_v4.py') and (REPO / 'studio-profile.yaml').exists() and not os.environ.get('RZ_PROFILE'):
             env['RZ_PROFILE'] = '/dev/null'
         try:
             p = subprocess.run([sys.executable, str(f)], cwd=REPO, capture_output=True, text=True, timeout=a.timeout, env=env)

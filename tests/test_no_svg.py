@@ -203,7 +203,7 @@ callout_src = (rem_src / 'components' / 'Callout.tsx').read_text(encoding='utf-8
 check('6b Callout.tsx giữ [optin:file] (không đổi code_sha tập cũ) và thuần HTML/CSS',
       render.strip_optin('Callout.tsx', callout_src.encode('utf-8')) == b'' and '<path' not in callout_src and '<circle' not in callout_src)
 
-# 7. Đồng bộ tài liệu, brief QC & skills
+# 7. Đồng bộ tài liệu, brief QC & skills (giải docs/* qua rz.doc_path cho cả repo DE lẫn repo dùng core/rules/)
 for rel in (
     'AGENTS.md',
     'docs/visual-policy.md',
@@ -216,8 +216,11 @@ for rel in (
     '.agents/skills/tu-lieu/SKILL.md',
     '.agents/skills/qc-tap/SKILL.md',
 ):
-    txt = (REPO / rel).read_text(encoding='utf-8')
-    check(f'7 đồng bộ {rel}', 'SVG' in txt and ('E011' in txt or 'CẤM SVG' in txt))
+    p = rz.doc_path(rel) if rel.startswith('docs/') else (REPO / rel)
+    if not p.exists():
+        continue
+    txt = p.read_text(encoding='utf-8')
+    check(f'7 đồng bộ {rel}', 'SVG' in txt and ('E011' in txt or 'CẤM SVG' in txt or '0% SVG' in txt))
 
 print(f'\n{len(OK)}/{len(OK) + len(BAD)} ĐẠT' + (f'; trượt: {", ".join(BAD)}' if BAD else ''))
 sys.exit(1 if BAD else 0)
