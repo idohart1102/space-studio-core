@@ -481,10 +481,18 @@ def restore(a):
 def published(a):
     ep = rz.episode_dir(a.episode)
     st = rz.status(ep)
-    ao = (rz.ROOT / 'docs' / 'bo-ao.md').read_text(encoding='utf-8')
-    m = re.search(rf'^\|\s*`{re.escape(st.get("skin", ""))}`\s*\|\s*([^|]+?)\s*\|', ao, re.M)
-    if m and m.group(1).strip() != a.channel:
-        sys.exit(f'video mang bộ áo {st.get("skin")} của kênh {m.group(1).strip()}, không đăng lên {a.channel} (docs/bo-ao.md)')
+    ao_p = rz.ROOT / 'docs' / 'bo-ao.md'
+    if ao_p.exists():
+        ao = ao_p.read_text(encoding='utf-8')
+        m = re.search(rf'^\|\s*`{re.escape(st.get("skin", ""))}`\s*\|\s*([^|]+?)\s*\|', ao, re.M)
+        if m and m.group(1).strip() != a.channel:
+            sys.exit(f'video mang bộ áo {st.get("skin")} của kênh {m.group(1).strip()}, không đăng lên {a.channel} (docs/bo-ao.md)')
+    else:
+        prof = rz.profile()
+        exp_ch = prof.get('channel_name') or ''
+        exp_sk = prof.get('default_skin') or ''
+        if exp_ch and exp_sk and st.get('skin') == exp_sk and a.channel and a.channel != exp_ch:
+            sys.exit(f'video mang bộ áo {st.get("skin")} của kênh {exp_ch}, không đăng lên {a.channel} (studio-profile.yaml)')
     if st.get('thumb_hold_vidiq') and not st.get('thumb_delivered'):
         sys.exit('thumbnail chưa giao kho (chưa có điểm vidIQ): status.py vidiq rồi deliver.py thumb trước khi đăng')
     if sigs.thumb_choice_active(ep) and not st.get('thumb_delivered'):
@@ -492,6 +500,8 @@ def published(a):
     src = st.get('drive_link')
     dest = f"{D['remote']}:{D['published']}/{a.channel}/{Path(src.split(':', 1)[1]).name}"
     if not a.dry_run:
+        _guard_rclone(src)
+        _guard_rclone(dest)
         r = subprocess.run(['rclone', 'moveto', src, dest], capture_output=True, text=True)
         if r.returncode != 0:
             sys.exit(f'rclone lỗi: {r.stderr[-300:]}')
